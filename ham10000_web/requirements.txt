@@ -1,0 +1,12 @@
+# PyTorch: cài trước theo máy (GPU NVIDIA): python -m pip install torch --index-url https://download.pytorch.org/whl/cu121
+torch>=2.2
+timm>=1.0.15,<2.0
+fastapi
+uvicorn
+python-multipart
+sqlalchemy>=2.0
+psycopg2-binary
+numpy
+opencv-python-headless
+Pillow
+httpx

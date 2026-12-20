@@ -1,0 +1,13 @@
+{
+  "n_images": 28,
+  "n_random_orders": 3,
+  "auc_gradcam_mean": 0.15633114978855334,
+  "auc_random_mean": 0.13156867980716622,
+  "auc_diff_mean": 0.02476246998138711,
+  "auc_diff_ci95": [
+    -0.012361082143415898,
+    0.060672916830144065
+  ],
+  "frac_images_cam_better": 0.35714285714285715,
+  "wilcoxon_p_one_sided": 0.8992161862552166
+}

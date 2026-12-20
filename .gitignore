@@ -1,0 +1,47 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+
+# Environment and API keys
+.env
+.env.*
+!.env.example
+
+# HAM10000 datasets
+HAM10000/
+HAM10000_images/
+datasets/
+data/
+*.csv
+*.zip
+
+# Model files
+*.pth
+*.pt
+*.h5
+*.keras
+*.onnx
+*.tflite
+
+# Training logs
+logs/
+runs/
+checkpoints/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# System
+.DS_Store
+Thumbs.db
