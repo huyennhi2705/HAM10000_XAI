@@ -9,16 +9,18 @@
   let file = null, objectUrl = null, busy = false, lastTarget = null;
 
   /* ---------- tab ---------- */
-  const tabs = ["analyze", "history", "model"];
+  const tabs = ["home", "analyze", "library", "history", "model"];
   function showTab(name) {
     tabs.forEach((t) => {
       $("tab-" + t).hidden = t !== name;
       $("t-" + t).setAttribute("aria-selected", String(t === name));
     });
-    if (name === "history") loadHistory(true);
+    document.dispatchEvent(new CustomEvent("tab", { detail: name }));
     if (name === "model") loadModel();
   }
-  tabs.forEach((t) => $("t-" + t).addEventListener("click", () => showTab(t)));
+  tabs.forEach((t) => $("t-" + t).addEventListener("click", () => { location.hash = t; }));
+  const route = () => { const n = location.hash.slice(1).split("-")[0]; showTab(tabs.includes(n) ? n : "home"); window.scrollTo(0, 0); };
+  window.addEventListener("hashchange", route);
 
   /* ---------- chọn ảnh ---------- */
   const stage = $("stage"), input = $("file");
@@ -30,6 +32,7 @@
   stage.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) setFile(f); });
   document.addEventListener("paste", (e) => {
     const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith("image/"));
+    if (item) location.hash = "analyze";
     if (item) setFile(item.getAsFile());
   });
 
@@ -220,35 +223,6 @@
       <text transform="translate(12 ${T + ih / 2}) rotate(-90)" text-anchor="middle">Xác suất của nhóm</text></svg>`;
   }
 
-  /* ---------- lịch sử ---------- */
-  let hOffset = 0;
-  async function loadHistory(reset) {
-    if (reset) { hOffset = 0; $("history-body").replaceChildren(); }
-    const res = await fetch(`/api/history?limit=20&offset=${hOffset}`);
-    const d = await res.json();
-    $("history-sub").textContent = d.total ? `${d.total} lần phân tích. Ảnh không được lưu, chỉ lưu kết quả.` : "";
-    $("history-empty").hidden = d.total > 0;
-    const tb = $("history-body");
-    d.items.forEach((it) => {
-      const tr = document.createElement("tr");
-      const td = (t, cls) => { const c = document.createElement("td"); if (cls) c.className = cls; if (t instanceof Node) c.append(t); else c.textContent = t; tr.append(c); return c; };
-      td(new Date(it.created_at).toLocaleString("vi-VN"));
-      td(it.prediction ? it.prediction.label : "Bị từ chối do chất lượng ảnh");
-      td(it.confidence != null ? fmtPct(it.confidence) : "–");
-      const q = document.createElement("span"); q.className = "tag " + (it.quality.ok ? "ok" : "bad");
-      q.textContent = it.quality.ok ? "Đạt" : it.quality.reasons.map((r) => REASONS[r] || r).join(", "); td(q);
-      if (it.explain_level) { const g = document.createElement("span"); g.className = "tag " + it.explain_level; g.textContent = LEVELS[it.explain_level]; td(g); } else td("–");
-      td(it.total_ms.toFixed(0) + " ms", "r");
-      const del = document.createElement("button"); del.className = "linkbtn"; del.textContent = "Xóa";
-      del.addEventListener("click", async () => { if (confirm("Xóa bản ghi này?")) { await fetch("/api/history/" + it.id, { method: "DELETE" }); loadHistory(true); } });
-      td(del);
-      tb.append(tr);
-    });
-    hOffset += d.items.length;
-    $("more").hidden = hOffset >= d.total;
-  }
-  $("more").addEventListener("click", () => loadHistory(false));
-
   /* ---------- về mô hình ---------- */
   async function loadModel() {
     const grid = $("model-grid"); grid.replaceChildren();
@@ -290,6 +264,7 @@
   }
 
   /* ---------- khởi động ---------- */
+  route();
   (async function init() {
     try {
       const h = await (await fetch("/api/health")).json();

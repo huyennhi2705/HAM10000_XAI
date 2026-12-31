@@ -202,3 +202,42 @@ table.history { width: 100%; border-collapse: collapse; font-size: 14px; }
   .v-label { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .busy i { animation-duration: 3s; } .primary { transition: none; } }
+
+/* ===== DerMAI: giao diện mới ===== */
+:root { --paper:#eef3f4; --surface:#fff; --ink:#132a33; --muted:#52666e; --line:#cddadd; --steel:#0f6674; --steel-ink:#fff; }
+@media (prefers-color-scheme: dark) { :root { --paper:#0f1a1f; --surface:#17252b; --ink:#e5eef0; --muted:#9db0b7; --line:#2d4149; --steel:#62c1cf; --steel-ink:#08161a; } }
+.top { background:var(--surface); color:var(--ink); border-bottom:1px solid var(--line); }
+.brand h1 a { color:var(--steel); text-decoration:none; font-size:1.6rem; }
+.brand p { color:var(--muted); }
+.tabs { flex-wrap:wrap; }
+.tabs button { color:var(--muted); background:none; }
+.tabs button:hover { color:var(--ink); }
+.tabs button[aria-current="page"] { color:var(--steel); box-shadow:inset 0 -3px var(--steel); }
+.hero { display:grid; grid-template-columns:1.3fr 1fr; gap:48px; align-items:center; padding:40px 0; }
+.hero h2 { font-size:clamp(1.9rem,4vw,3rem); line-height:1.2; }
+.hero p { color:var(--muted); margin:16px 0 24px; max-width:56ch; }
+.hero .actions { display:flex; gap:12px; flex-wrap:wrap; }
+.hero .actions a { text-decoration:none; width:auto; padding:12px 22px; margin:0; }
+/* mặt kính soi da */
+.scope { aspect-ratio:1; width:100%; max-width:340px; justify-self:center; border-radius:50%; border:14px solid var(--lens);
+  background:repeating-radial-gradient(circle,transparent 0 33px,#fff4 34px 35px), radial-gradient(ellipse 34% 28% at 46% 52%,#4a2a22 0 40%,#8a5443 75%,transparent 100%), #d9a993; position:relative; }
+.scope i { position:absolute; inset:22% 26% 20% 20%; border-radius:50%; background:radial-gradient(#e8402099,#f2c23066 45%,#2a7fd000 72%); }
+.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; padding:0; list-style-position:inside; color:var(--muted); }
+.steps li { border-top:2px solid var(--steel); padding-top:14px; }
+.steps b { color:var(--ink); margin-right:8px; } .steps b::after { content:"."; }
+.lib-tools { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+.lib-tools input, .lib-tools select { padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; }
+.lib-tools input { flex:1; min-width:220px; }
+.lib { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); }
+.lib details { padding:16px 20px; border-left:4px solid var(--teal); border-bottom:1px solid var(--line); }
+.lib details.risk { border-left-color:var(--rose); }
+.lib summary { cursor:pointer; display:flex; gap:12px; flex-wrap:wrap; align-items:baseline; }
+.lib summary span { color:var(--muted); } .lib summary em { margin-left:auto; font-style:normal; color:var(--teal); }
+.lib .risk summary em { color:var(--rose); }
+.lib details p { margin-top:10px; max-width:70ch; }
+.thumb { width:56px; height:56px; object-fit:cover; border-radius:50%; display:block; }
+.table-wrap { overflow-x:auto; }
+@media (max-width:760px) { .hero, .steps { grid-template-columns:1fr; } .scope { max-width:240px; } }
+
+.tabs a { color:var(--muted); text-decoration:none; padding:10px 14px; }
+.tabs a[aria-current="page"] { color:var(--steel); box-shadow:inset 0 -3px var(--steel); }

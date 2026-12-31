@@ -45,3 +45,5 @@ checkpoints/
 # System
 .DS_Store
 Thumbs.db
+
+ham10000_web/backend/data/
