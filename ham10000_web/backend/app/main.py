@@ -6,9 +6,10 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
+import cv2
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import delete, desc, func, select
 
@@ -16,6 +17,8 @@ from . import config, ham_common
 from .classes import CLASS_INFO, describe
 from .db import ScanRecord, SessionLocal, init_db
 from .inference import Engine, ModelNotReady
+
+THUMBS = config.ROOT / "backend" / "data" / "thumbs"  # ảnh thu nhỏ cho lịch sử
 
 DISCLAIMER_DEFAULT = ("Nguyên mẫu nghiên cứu. Kết quả chỉ mang tính tham khảo, KHÔNG phải thiết bị y tế "
                       "và không thay thế chẩn đoán của bác sĩ.")
@@ -50,6 +53,7 @@ def _record_dict(r: ScanRecord) -> dict:
         "id": r.id, "request_id": r.request_id, "created_at": r.created_at.isoformat() if r.created_at else None,
         "status": r.status, "filename": r.filename, "age": r.age, "sex": r.sex,
         "prediction": describe(r.pred_class) if r.pred_class else None, "confidence": r.confidence,
+        "probabilities": r.probabilities,
         "quality": {"ok": r.quality_ok, "reasons": r.quality_reasons, "blur_var": r.blur_var, "brightness": r.brightness},
         "explain_level": r.explain_level, "explain_score": r.explain_score,
         "total_ms": r.total_ms, "model_version": r.model_version,
@@ -154,6 +158,8 @@ def analyze(
         s.add(rec)
         s.commit()
         record_id = rec.id
+    THUMBS.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(THUMBS / f"{record_id}.jpg"), bgr)
     timing["db_ms"] = round((time.perf_counter() - t0) * 1000, 2)
     timing["total_ms"] = round((time.perf_counter() - t_start) * 1000, 2)
 
@@ -177,6 +183,14 @@ def history(limit: int = Query(20, ge=1, le=200), offset: int = Query(0, ge=0)):
     return {"total": total, "items": [_record_dict(r) for r in rows]}
 
 
+@app.get("/api/history/{record_id}/image")
+def record_image(record_id: int):
+    path = THUMBS / f"{record_id}.jpg"
+    if not path.is_file():
+        raise HTTPException(404, "Không có ảnh.")
+    return FileResponse(path)
+
+
 @app.delete("/api/history/{record_id}")
 def delete_record(record_id: int):
     with SessionLocal() as s:
@@ -184,6 +198,7 @@ def delete_record(record_id: int):
         s.commit()
     if res.rowcount == 0:
         raise HTTPException(404, "Không tìm thấy bản ghi.")
+    (THUMBS / f"{record_id}.jpg").unlink(missing_ok=True)
     return {"deleted": record_id}
 
 
